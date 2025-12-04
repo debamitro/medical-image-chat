@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MedLLM Chat</title>
+    <title>Medical Image Chat</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -88,12 +88,25 @@
 </head>
 <body>
     <div id="chat-container">
+        <div id="chat-header" style="padding: 15px; background-color: #0084ff; color: white; text-align: center; border-bottom: 1px solid #ddd;">
+            <div style="font-size: 1.6em; font-weight: bold;">Medical Image Chat (experimental)</div>
+            <div style="font-size: 0.9em; margin-top: 5px;">A secure private AI-powered tool for medical image analysis and discussion. No data is stored anywhere.</div>
+            <div id="system-prompt-container" style="margin-top: 10px; background-color: rgba(255, 255, 255, 0.2); padding: 10px; border-radius: 5px;">
+                <label for="system-prompt" style="display: block; font-size: 0.8em; margin-bottom: 5px;">System Prompt (optional):</label>
+                <textarea id="system-prompt" placeholder="Enter a custom system prompt to guide the AI's responses..." style="width: 90%; padding: 5px; border: 1px solid #ddd; border-radius: 5px; resize: vertical; min-height: 50px; background-color: white; color: black;"></textarea>
+            </div>
+        </div>
         <div id="chat-messages"></div>
         <div id="chat-input">
             <input type="file" id="image-upload" accept="image/*">
-            <label for="image-upload" id="image-upload-label">📷</label>
+            <label for="image-upload" id="image-upload-label">📁</label>
+            <input type="file" id="camera-capture" accept="image/*" capture="environment" style="display: none;">
+            <label for="camera-capture" id="camera-capture-label" style="padding: 10px; background-color: #f0f2f5; border-radius: 20px; cursor: pointer; margin-right: 10px;">📷</label>
             <input type="text" id="message-input" placeholder="Type a message...">
             <button id="send-button">Send</button>
+        </div>
+        <div id="chat-footer" style="padding: 10px; background-color: #f0f2f5; text-align: center; font-size: 0.9em; color: #666; border-top: 1px solid #ddd;">
+            &copy; 2025 East Coast Software LLC. All rights reserved.
         </div>
     </div>
     <script src="js/script.js"></script>

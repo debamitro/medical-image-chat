@@ -6,19 +6,23 @@ const messages: { sender: string, text: string, image?: string }[] = [];
 
 // OpenAI API configuration
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || ''
-const OPENAI_ENDPOINT = process.end.OPENAI_ENDPOINT || ''
+const OPENAI_ENDPOINT = process.env.OPENAI_ENDPOINT || ''
 const MODEL_NAME = 'google/medgemma-27b-it'; // Use a model that supports vision for image processing
 
-async function getBotResponse(text: string, image?: string): Promise<string> {
+async function getBotResponse(text: string, image?: string, systemPrompt?: string): Promise<string> {
     try {
         const content = image 
             ? [
                 { type: 'text', text: text },
                 // Image is received as a base64-encoded string from the client
                 // Format it as a Data URL for OpenAI API
-                { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${image}` } }
+                { type: 'image_url', image_url: { url: image } }
             ]
             : text;
+
+        const systemMessageContent = systemPrompt && systemPrompt.trim() !== '' 
+            ? systemPrompt 
+            : 'You are an expert in identifying allergies.';
 
         const response = await fetch(OPENAI_ENDPOINT, {
             method: 'POST',
@@ -29,7 +33,7 @@ async function getBotResponse(text: string, image?: string): Promise<string> {
             body: JSON.stringify({
                 model: MODEL_NAME,
                 messages: [
-                    { role: 'system', content: 'You are an expert in identifying allergies.' },
+                    { role: 'system', content: systemMessageContent },
                     { role: 'user', content: content }
                 ],
                 max_tokens: 300
@@ -53,11 +57,11 @@ const app = new Elysia()
                 .get("/", () => file('./public/index.html'))
                 .get("/messages", () => messages)
                 .post("/send", async ({ body }) => {
-                    const { text, image } = body as { text: string, image?: string };
+                    const { text, image, systemPrompt } = body as { text: string, image?: string, systemPrompt?: string };
                     messages.push({ sender: 'user', text, image });
                     
                     // Get response from OpenAI-compatible endpoint
-                    const botResponse = await getBotResponse(text, image);
+                    const botResponse = await getBotResponse(text, image, systemPrompt);
                     messages.push({ sender: 'bot', text: botResponse });
                     
                     return { success: true };

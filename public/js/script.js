@@ -3,6 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const messageInput = document.getElementById('message-input');
     const sendButton = document.getElementById('send-button');
     const imageUpload = document.getElementById('image-upload');
+    const cameraCapture = document.getElementById('camera-capture');
+    const systemPrompt = document.getElementById('system-prompt');
     let lastMessageCount = 0;
 
     // Function to add a message to the chat
@@ -45,18 +47,19 @@ document.addEventListener('DOMContentLoaded', () => {
     // Function to send a message
     async function sendMessage() {
         const text = messageInput.value.trim();
-        if (text || imageUpload.files.length > 0) {
+        if (text || imageUpload.files.length > 0 || cameraCapture.files.length > 0) {
             let imageData = null;
-            let imageBase64 = null;
             if (imageUpload.files.length > 0) {
                 imageData = await readFileAsDataURL(imageUpload.files[0]);
-                console.log('image is ', imageData);
-                // Extract base64-encoded string from Data URL
-                imageBase64 = imageData.split('base64,')[1];
+            } else if (cameraCapture.files.length > 0) {
+                imageData = await readFileAsDataURL(cameraCapture.files[0]);
             }
             addMessage('user', text, imageData);
             messageInput.value = '';
             imageUpload.value = '';
+            cameraCapture.value = '';
+
+            const promptText = systemPrompt.value.trim();
 
             try {
                 const response = await fetch('/send', {
@@ -64,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ text, image: imageBase64 }),
+                    body: JSON.stringify({ text, image: imageData, systemPrompt: promptText }),
                 });
                 if (!response.ok) throw new Error('Failed to send message');
             } catch (error) {
@@ -89,6 +92,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     imageUpload.addEventListener('change', () => {
         if (imageUpload.files.length > 0) {
+            messageInput.placeholder = `Attached: ${imageUpload.files[0].name}`;
+        } else if (cameraCapture.files.length > 0) {
+            messageInput.placeholder = `Attached: Captured Image`;
+        } else {
+            messageInput.placeholder = 'Type a message...';
+        }
+    });
+
+    cameraCapture.addEventListener('change', () => {
+        if (cameraCapture.files.length > 0) {
+            messageInput.placeholder = `Attached: Captured Image`;
+        } else if (imageUpload.files.length > 0) {
             messageInput.placeholder = `Attached: ${imageUpload.files[0].name}`;
         } else {
             messageInput.placeholder = 'Type a message...';
